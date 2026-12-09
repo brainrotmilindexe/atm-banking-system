@@ -1,0 +1,14 @@
+# build output
+bin/
+build/
+
+# runtime data (customer records, PIN digests)
+data/
+
+# local test artefacts and screenshots
+checks/
+
+# Python and editor noise
+__pycache__/
+*.pyc
+.DS_Store
