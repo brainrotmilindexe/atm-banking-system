@@ -14,6 +14,19 @@ renders the engine's actual answer.
 
 ---
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Landing page](docs/screenshots/home.png) | ![Sign in page](docs/screenshots/login.png) |
+| **Landing page.** The public overview and the account terminal. | **Sign in.** Account number or card, PIN keypad and the security notice. |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Money transfer](docs/screenshots/transfer.png) |
+| **Dashboard.** Balance, totals and recent activity from the C ledger. | **Money transfer.** The recipient is verified before the journal is written. |
+| ![Deposit receipt](docs/screenshots/receipt.png) | |
+| **Receipt.** A deposit receipt made from the executed transaction. | |
+
+---
+
 ## Features
 
 | Module | What it does |
