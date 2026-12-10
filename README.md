@@ -1,4 +1,21 @@
-# ATM SYSTEM
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:071C14,50:0E7A45,100:38F28A&height=220&section=header&text=ATM%20SYSTEM&fontSize=62&fontColor=E9FFF2&animation=fadeIn&fontAlignY=38&desc=A%20C-powered%20banking%20simulation&descSize=17&descAlignY=60" width="100%" alt="ATM System — C-powered banking simulation" />
+</p>
+
+<p align="center">
+  <img src="https://readme-typing-svg.herokuapp.com?font=JetBrains+Mono&weight=600&size=18&pause=1100&color=37E890&center=true&vCenter=true&width=640&lines=One+engine.+Two+interfaces.;Built+for+the+terminal+and+the+web.;Coursework+simulation%2C+crafted+with+care." alt="Animated ATM System tagline" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/ENGINE-C11-147D4A?style=for-the-badge&logo=c&logoColor=white" alt="C11 engine" />
+  <img src="https://img.shields.io/badge/INTERFACE-WEB-168B59?style=for-the-badge&logo=html5&logoColor=white" alt="Web interface" />
+  <img src="https://img.shields.io/badge/APP-TERMINAL-20A464?style=for-the-badge&logo=windowsterminal&logoColor=white" alt="Terminal app" />
+  <a href="https://atm-system-demo.onrender.com"><img src="https://img.shields.io/badge/DEMO-LIVE-2CBF75?style=for-the-badge&logo=render&logoColor=white" alt="Open live demo" /></a>
+</p>
+
+---
+
+## Project overview
 
 An academic ATM and banking simulation with **one C banking engine** and **two
 interfaces**: an interactive terminal application and a web interface.
