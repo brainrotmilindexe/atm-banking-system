@@ -11,6 +11,9 @@ renders the engine's actual answer.
 > **Credit:** The project owner built the whole program. Only the frontend was
 > upgraded with Freebuff.
 
+**Website:** start the site with `python3 server/server.py`, then open
+<http://localhost:3000>. The site runs on your computer only.
+
 > This is a simulation for coursework. It is not a bank, it holds no real
 > money, and its security model is intentionally limited. Never enter a real
 > banking PIN.
