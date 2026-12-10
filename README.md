@@ -11,8 +11,7 @@ renders the engine's actual answer.
 > **Credit:** The project owner built the whole program. Only the frontend was
 > upgraded with Freebuff.
 
-**Website:** start the site with `python3 server/server.py`, then open
-<http://localhost:3000>. The site runs on your computer only.
+**Live site:** <https://atm-system-demo.onrender.com>
 
 > This is a simulation for coursework. It is not a bank, it holds no real
 > money, and its security model is intentionally limited. Never enter a real
@@ -279,6 +278,11 @@ python3 server/server.py
 
 Open <http://localhost:3000>. The server prints the data directory it uses.
 Set `PORT` to change the port.
+
+A hosted demo runs at <https://atm-system-demo.onrender.com>. It uses the demo
+customers below. The free host sleeps after 15 minutes without a request, so
+the first visit can take about a minute. The hosted data resets to the demo
+data when the service restarts.
 
 Registration, login, dashboard, balance, withdrawal, deposit, transfer, PIN
 change, history, mini statement, settings and the about page all call the C
