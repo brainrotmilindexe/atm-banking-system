@@ -142,18 +142,43 @@
 
   /* ---------------- modal ---------------- */
 
-  function openOverlay(html) {
-    overlay.innerHTML = `<div class="receipt-wrap printable">${html}</div>`;
+  let lastFocus = null;
+
+  function overlayFocusables() {
+    return [...overlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => !el.disabled && el.offsetParent !== null);
+  }
+
+  function trapOverlayFocus(e) {
+    if (e.key !== 'Tab') return;
+    const items = overlayFocusables();
+    if (!items.length) { e.preventDefault(); return; }
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
+  function openOverlay(html, label = 'Transaction receipt') {
+    lastFocus = document.activeElement;
+    overlay.innerHTML = `<div class="receipt-wrap printable" role="dialog" aria-modal="true" aria-label="${esc(label)}" tabindex="-1">${html}</div>`;
     overlay.classList.add('show');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', trapOverlayFocus);
+    const first = overlayFocusables()[0];
+    (first || overlay.querySelector('[role="dialog"]')).focus();
   }
 
   function closeOverlay() {
+    document.removeEventListener('keydown', trapOverlayFocus);
     overlay.classList.remove('show');
     overlay.setAttribute('aria-hidden', 'true');
     overlay.innerHTML = '';
     document.body.style.overflow = '';
+    if (lastFocus && lastFocus.isConnected && lastFocus !== document.body) lastFocus.focus();
+    else { const fallback = document.getElementById('view'); if (fallback) fallback.focus(); }
+    lastFocus = null;
   }
 
   overlay.addEventListener('click', (e) => {
@@ -163,6 +188,17 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && overlay.classList.contains('show')) closeOverlay();
   });
+
+  /* The skip link must not change the hash: the router treats every hashchange
+     as a new page and would replace the focus target. */
+  const skipLink = document.querySelector('.skip');
+  if (skipLink) {
+    skipLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.getElementById('view');
+      if (target) { target.focus(); target.scrollIntoView({ block: 'start' }); }
+    });
+  }
 
   /* Copy one document into the print-only area, then open the print dialog.
      The area is cleared by the browser's afterprint event. */
@@ -246,8 +282,8 @@
       <header class="topbar">
         ${brandBlock()}
         <nav class="topnav" aria-label="Primary">
-          <a href="#/" class="${active === 'home' ? 'active' : ''}">Overview</a>
-          <a href="#/about" class="${active === 'about' ? 'active' : ''}">The engine</a>
+          <a href="#/" class="${active === 'home' ? 'active' : ''}"${active === 'home' ? ' aria-current="page"' : ''}>Overview</a>
+          <a href="#/about" class="${active === 'about' ? 'active' : ''}"${active === 'about' ? ' aria-current="page"' : ''}>The engine</a>
           ${signedIn
             ? `<a class="btn" href="#/dashboard">Dashboard</a>`
             : `<a class="btn btn--ghost" href="#/login">Sign in</a>
@@ -280,16 +316,16 @@
     const links = RAIL_GROUPS.map(([group, items]) => `
       <div class="rail-group">
         <p>${group}</p>
-        ${items.map(([key, num, label]) => `<a class="rail-link ${active === key ? 'active' : ''}" href="#/${key}">
+        ${items.map(([key, num, label]) => `<a class="rail-link ${active === key ? 'active' : ''}" href="#/${key}"${active === key ? ' aria-current="page"' : ''}>
           <span class="num">${num}</span><span>${label}</span></a>`).join('')}
       </div>`).join('');
     return `
       <div class="shell">
-        <aside class="rail">
+        <aside class="rail" aria-label="Account menu">
           ${brandBlock()}
           <nav aria-label="Account navigation">${links}
             <div class="rail-group"><p>Reference</p>
-              <a class="rail-link ${active === 'about' ? 'active' : ''}" href="#/about">
+              <a class="rail-link ${active === 'about' ? 'active' : ''}" href="#/about"${active === 'about' ? ' aria-current="page"' : ''}>
                 <span class="num">10</span><span>About the project</span></a>
             </div>
           </nav>
@@ -301,7 +337,7 @@
             <button class="rail-logout" data-logout type="button">Sign out →</button>
           </div>
         </aside>
-        <div class="workspace">
+        <main class="workspace" id="view" tabindex="-1">
           <div class="pagebar">
             <div class="crumb">ATM SYSTEM / <b>${esc(heading || (ROUTES[active] || {}).title || '')}</b></div>
             <div class="pagebar-actions">
@@ -310,7 +346,7 @@
             </div>
           </div>
           <div class="view">${inner}</div>
-        </div>
+        </main>
       </div>`;
   }
 
@@ -381,8 +417,10 @@
             <h1>The discipline of banking, <em>written in C.</em></h1>
             <p class="hero-lede">ATM SYSTEM is an academic banking simulation. Six services, exact paise arithmetic and a persistent ledger. One C engine powers this interface and the terminal application.</p>
             <div class="hero-actions">
-              <a class="btn" href="#/register">Open an account</a>
-              <a class="btn btn--ghost" href="#/login">Sign in to your account</a>
+              ${state.token
+                ? `<a class="btn" href="#/dashboard">Go to dashboard</a>`
+                : `<a class="btn" href="#/register">Open an account</a>
+                   <a class="btn btn--ghost" href="#/login">Sign in to your account</a>`}
             </div>
             <div class="hero-note">
               <span><i></i> C banking engine</span>
@@ -464,7 +502,7 @@
               </ul>
             </div>
             <div class="file-panel">
-              <h4>Persistent ledger · data/</h4>
+              <h3>Persistent ledger · data/</h3>
               <div class="file-row"><span><i>●</i>customers.dat</span><span>profiles, IDs, cards</span></div>
               <div class="file-row"><span><i>●</i>accounts.dat</span><span>salted PIN digest, balance</span></div>
               <div class="file-row"><span><i>●</i>transactions.dat</span><span>complete ledger</span></div>
@@ -594,7 +632,7 @@
           <button class="btn btn--ghost" data-print>Print / Save PDF</button>
           <button class="btn btn--brass" id="welcome-continue">Continue to dashboard</button>
         </div>
-      `);
+      `, 'Account welcome slip');
       overlay.querySelector('[data-print]').addEventListener('click', () => printDoc(overlay.querySelector('.receipt'), 'receipt'));
       document.getElementById('welcome-continue').addEventListener('click', () => {
         closeOverlay();
@@ -624,11 +662,11 @@
                 <label for="login-pin">4-digit ATM PIN</label>
                 <input class="input input--mono" id="login-pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" required placeholder="••••">
               </div>
-              <div class="pin-pad" aria-label="PIN keypad">
+              <div class="pin-pad" role="group" aria-label="PIN keypad">
                 ${[1,2,3,4,5,6,7,8,9].map((n) => `<button type="button" data-key="${n}">${n}</button>`).join('')}
                 <button type="button" data-key="clear">CLEAR</button>
                 <button type="button" data-key="0">0</button>
-                <button type="button" data-key="back">⌫</button>
+                <button type="button" data-key="back" aria-label="Delete last digit">⌫</button>
               </div>
               <div class="form-actions">
                 <button class="btn" type="submit" id="login-submit">Sign in</button>
@@ -897,8 +935,8 @@
               </div>
             </form>
           </div>
-          <aside class="op-aside">
-            <h3>Withdrawal rules</h3>
+          <aside class="op-aside" aria-label="Withdrawal rules">
+            <h2>Withdrawal rules</h2>
             <p>These checks are implemented once, in <span class="mono">account_withdraw()</span>, and apply to both interfaces.</p>
             <ul class="rules">
               <li>Minimum ₹100, multiples of ₹100.</li>
@@ -991,8 +1029,8 @@
               </div>
             </form>
           </div>
-          <aside class="op-aside">
-            <h3>Deposit rules</h3>
+          <aside class="op-aside" aria-label="Deposit rules">
+            <h2>Deposit rules</h2>
             <p>Implemented in <span class="mono">account_deposit()</span>.</p>
             <ul class="rules">
               <li>Amount must be greater than zero.</li>
@@ -1089,8 +1127,8 @@
               </div>
             </form>
           </div>
-          <aside class="op-aside">
-            <h3>Transfer integrity</h3>
+          <aside class="op-aside" aria-label="Transfer integrity">
+            <h2>Transfer integrity</h2>
             <p>The C function writes the intent to <span class="mono">recovery.dat</span> before it touches either balance.</p>
             <ul class="rules">
               <li>Recipient must exist and be active.</li>
@@ -1189,8 +1227,8 @@
             </div>
           </form>
         </div>
-        <aside class="op-aside">
-          <h3>How it is stored</h3>
+        <aside class="op-aside" aria-label="How the PIN is stored">
+          <h2>How it is stored</h2>
           <p>A random 16-character salt and a PBKDF2-HMAC-SHA256 digest are written to accounts.dat. The PIN itself never reaches the file.</p>
           <ul class="rules">
             <li>The C function checks the current PIN first.</li>
