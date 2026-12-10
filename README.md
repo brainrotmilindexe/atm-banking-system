@@ -8,6 +8,9 @@ calculations in JavaScript: it sends a request to a small local bridge, the
 bridge passes it to the same C functions the terminal uses, and the browser
 renders the engine's actual answer.
 
+> **Credit:** The project owner built the whole program. Only the frontend was
+> upgraded with Freebuff.
+
 > This is a simulation for coursework. It is not a bank, it holds no real
 > money, and its security model is intentionally limited. Never enter a real
 > banking PIN.
