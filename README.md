@@ -28,6 +28,16 @@ renders the engine's actual answer.
 
 ---
 
+## Accessibility
+
+- **Keyboard:** every link, button and field can be reached with the Tab key. The focused control always has a clear outline.
+- **Skip link:** "Skip to content" moves focus to the main part of the page.
+- **Contrast:** text and background colours have enough contrast to read easily.
+- **Dialog:** a receipt opens as a dialog. Focus moves inside it, Tab stays inside, Escape closes it, and focus returns to the page.
+- **Landmarks:** each page has a main area and named side panels. The active menu link is marked as the current page.
+
+---
+
 ## Features
 
 | Module | What it does |
