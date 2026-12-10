@@ -1,0 +1,9 @@
+.git
+.gitignore
+bin
+build
+checks
+data
+docs
+tests
+*.md
